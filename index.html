@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weether - Premium Weather Dashboard</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/index.css">
+</head>
+<body class="weather-clear-day">
+  <!-- Dynamic Animated Background Canvas/Overlays -->
+  <div class="weather-bg-overlay"></div>
+  <div class="weather-bg-effects" id="bg-effects"></div>
+
+  <div class="app-container">
+    <!-- Sidebar / Saved Cities -->
+    <aside class="sidebar glass-panel">
+      <div class="sidebar-header">
+        <h1 class="logo">Weether</h1>
+      </div>
+      
+      <div class="saved-locations">
+        <h3>Saved Locations</h3>
+        <ul id="favorites-list" class="favorites-list">
+          <!-- Populated by JS -->
+          <li class="empty-favorites">No saved locations yet</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Navigation / Search Header -->
+      <header class="app-header glass-panel">
+        <div class="search-container">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="search-input" placeholder="Search for cities..." autocomplete="off">
+            <button id="clear-search-btn" class="clear-btn" aria-label="Clear search" style="display: none;">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+          <!-- Autocomplete dropdown -->
+          <div id="autocomplete-dropdown" class="autocomplete-dropdown glass-panel" style="display: none;">
+            <ul id="suggestions-list"></ul>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="geo-btn" class="icon-btn glass-btn" title="Use current location">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span>My Location</span>
+          </button>
+          
+          <div class="unit-toggle-wrapper">
+            <button id="unit-c-btn" class="unit-btn active">°C</button>
+            <button id="unit-f-btn" class="unit-btn">°F</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Left: Current Overview & Hourly -->
+        <div class="dashboard-left">
+          <!-- Current Weather Hero Card -->
+          <section class="current-weather-card glass-panel" id="current-card">
+            <div class="card-loading" id="current-loading">
+              <div class="spinner"></div>
+            </div>
+            <div class="current-weather-details" style="display: none;">
+              <div class="weather-meta">
+                <div class="location-info">
+                  <h2 id="city-name">Loading City...</h2>
+                  <p id="current-date">Tuesday, June 23</p>
+                </div>
+                <button id="save-location-btn" class="favorite-btn" title="Add to favorites">
+                  <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="heart-icon"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
+              </div>
+
+              <div class="weather-main-row">
+                <div class="temp-container">
+                  <span id="current-temp" class="large-temp">--°</span>
+                  <div class="condition-wrapper">
+                    <span id="weather-description" class="weather-description">--</span>
+                    <span id="temp-range" class="temp-range">H: --° L: --°</span>
+                  </div>
+                </div>
+                <div id="weather-hero-art" class="weather-hero-art">
+                  <!-- Animated SVG Icon will be inserted here -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Hourly Forecast Card -->
+          <section class="hourly-forecast-card glass-panel">
+            <h3>Hourly Forecast</h3>
+            <div class="hourly-forecast-container">
+              <div class="hourly-scroll-wrapper" id="hourly-scroll-wrapper">
+                <!-- Hourly items rendered here -->
+              </div>
+              <div class="chart-container">
+                <canvas id="temp-trend-chart"></canvas>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right: 7-Day Forecast & Weather Highlights -->
+        <div class="dashboard-right">
+          <!-- 7-Day Forecast -->
+          <section class="weekly-forecast-card glass-panel">
+            <h3>7-Day Forecast</h3>
+            <div id="weekly-forecast-list" class="weekly-forecast-list">
+              <!-- Forecast items populated by JS -->
+            </div>
+          </section>
+
+          <!-- Weather Highlights / Details Grid -->
+          <section class="highlights-section">
+            <h3>Today's Highlights</h3>
+            <div class="highlights-grid">
+              <!-- Wind Speed -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">Wind Status</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2v20"></path><path d="m20 8-8-8-8 8"></path></svg>
+                </div>
+                <div class="highlight-value" id="highlight-wind">-- km/h</div>
+                <div class="highlight-footer" id="highlight-wind-dir">Direction: --</div>
+              </div>
+
+              <!-- Humidity -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">Humidity</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-13-7-13S5 10.7 5 15a7 7 0 0 0 7 7z"></path></svg>
+                </div>
+                <div class="highlight-value" id="highlight-humidity">--%</div>
+                <div class="highlight-gauge-container">
+                  <div class="gauge-bar">
+                    <div class="gauge-fill" id="humidity-gauge-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- UV Index -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">UV Index</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                </div>
+                <div class="highlight-value" id="highlight-uv">--</div>
+                <div class="highlight-footer" id="highlight-uv-desc">--</div>
+              </div>
+
+              <!-- Air Quality / Precipitation -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">Precipitation</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25"></path><line x1="8" y1="16" x2="8" y2="22"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="16" y1="16" x2="16" y2="22"></line></svg>
+                </div>
+                <div class="highlight-value" id="highlight-precip">--%</div>
+                <div class="highlight-footer" id="highlight-precip-desc">Probability of rain</div>
+              </div>
+
+              <!-- Sunrise / Sunset -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">Sunrise & Sunset</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M17 18a5 5 0 0 0-10 0"></path><line x1="12" y1="2" x2="12" y2="9"></line><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line><line x1="1" y1="18" x2="3" y2="18"></line><line x1="21" y1="18" x2="23" y2="18"></line><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line><line x1="23" y1="22" x2="1" y2="22"></line><polyline points="8 6 12 2 16 6"></polyline></svg>
+                </div>
+                <div class="sun-times">
+                  <div class="sun-time-item">
+                    <svg class="sun-icon-inline sunrise" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 2v8"></path><path d="m16 6-4-4-4 4"></path><path d="M2 18h20"></path></svg>
+                    <span id="sunrise-time">--:--</span>
+                  </div>
+                  <div class="sun-time-item">
+                    <svg class="sun-icon-inline sunset" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 10v8"></path><path d="m8 14 4 4 4-4"></path><path d="M2 18h20"></path></svg>
+                    <span id="sunset-time">--:--</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pressure -->
+              <div class="highlight-card glass-panel">
+                <div class="highlight-header">
+                  <span class="highlight-title">Pressure</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div class="highlight-value" id="highlight-pressure">-- hPa</div>
+                <div class="highlight-footer" id="highlight-pressure-desc">--</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Main JavaScript bundle -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
